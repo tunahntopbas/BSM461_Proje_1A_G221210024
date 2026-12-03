@@ -20,34 +20,17 @@ Not: Parquet dosyaları tekrar eden 5.905 satır atıldıktan sonra yazıldı (s
 
 Sıkıştırmasız Parquet bile JSON'dan 7,22 kat küçük. Bunun nedeni sütun adlarının her satırda tekrar yazılmaması ve sayıların metin yerine ikili tutulması. Sıkıştırma bunun üstüne ek kazanç sağlıyor.
 
-Aynı sorgu (Akdeniz bölgesi, Türkiye saatine göre ortalama sıcaklık):
-
-| Okunan biçim | Ortalama süre (3 koşu) | Koşular | Kaynak |
-|---|---|---|---|
-| JSON (şema elle verildi) | 1,459 s | 1,448 / 1,293 / 1,637 | `z2_sorgu_suresi_json` |
-| Parquet + snappy (iskeletin yazdığı) | 1,379 s | 1,510 / 1,360 / 1,268 | `z2_sorgu_suresi_parquet_snappy` |
-| Parquet + snappy | 1,075 s | 1,385 / 1,054 / 0,784 | `z2_codec_snappy_okuma_suresi` |
-| Parquet + zstd | 1,151 s | 1,085 / 1,258 / 1,110 | `z2_codec_zstd_okuma_suresi` |
-| Parquet + gzip | 0,677 s | 0,799 / 0,581 / 0,650 | `z2_codec_gzip_okuma_suresi` |
-| Parquet, sıkıştırmasız | 0,741 s | 0,808 / 0,778 / 0,639 | `z2_codec_uncompressed_okuma_suresi` |
+Aynı sorgunun (Akdeniz bölgesi, Türkiye saatine göre ortalama sıcaklık) 3 koşu ortalaması JSON'da 1,459 s, iskeletin yazdığı Parquet'te 1,379 s, codec'ler arasında 0,677–1,151 s çıktı. Tek tek koşular (ör. snappy 1,385 / 1,054 / 0,784 s) bu farklardan daha çok dalgalanıyor. Tam tablo Ek E'de (Tablo E.1).
 
 ### Ne çıktı, neden böyle karar verdik?
 
 - Boyutta fark büyük ve tutarlı. Ölçek hesabımızda (bölüm 4) 1095 günlük ham JSON 26,98 TB çıkmıştı. Aynı veri zstd'li Parquet'te 26,98 TB ÷ 12,12 ≈ 2,23 TB eder (hesap, ölçülen oranla).
-- Sürede fark küçük ve koşudan koşuya değişiyor. JSON ile Parquet arasındaki fark (1,459 s'ye karşı 1,379 s) tek bir koşunun dalgalanmasından küçük. Bunun nedeni verinin küçük olması: 430,7 MB'lık JSON tek makinede birkaç saniyede okunuyor ve sürenin büyük kısmı Spark'ın iş başlatma maliyeti. Codec'ler arasındaki sıra da güvenilir değil: ilk ölçülen snappy'nin ilk koşusu 1,385 s, son koşusu 0,784 s. Bu yüzden "gzip daha hızlı okunuyor" gibi bir sonuç çıkarmıyoruz.
+- Sürede fark küçük ve koşudan koşuya değişiyor (Ek E). 430,7 MB'lık veri tek makinede birkaç saniyede okunuyor ve sürenin büyük kısmı Spark'ın iş başlatma maliyeti. Bu yüzden süre üzerinden bir biçim ya da codec sıralaması çıkarmıyoruz.
 - Karar: Toplu çıktıyı Parquet tabanlı Delta olarak tutuyoruz. Sıkıştırmada depolamayı belirleyen boyut olduğu için zstd daha uygun (snappy'ye göre %20 daha küçük: 35,5 MB'a karşı 44,5 MB). Delta tablosu artık zstd ile yazılıyor (`is/toplu_is.py`, `spark.sql.parquet.compression.codec=zstd`). Bedelini yazma süresinde gördük: aynı toplu iş tek başına snappy ile 143,0 s, zstd ile 198,8 s ve 200,7 s sürdü (`kanit/kirilma-deneyi-bellek-*.txt`). Koşu sayısı az olduğu için bu farkın tamamını zstd'ye bağlamıyoruz. Okuma süresi farkını daha büyük veriyle ve daha çok tekrarla ölçmeden hız üzerine bir iddiada bulunmuyoruz.
 
 ### Projection ve predicate pushdown
 
-`kanit/explain-0-json-parquet.txt` dosyasında aynı sorgunun iki planı var:
-
-| | JSON | Parquet |
-|---|---|---|
-| `PushedFilters` | `[IsNotNull(bolge), EqualTo(bolge,Akdeniz)]` | `[IsNotNull(bolge), EqualTo(bolge,Akdeniz)]` |
-| `ReadSchema` | `olay_zamani, bolge, sicaklik` | `bolge, olay_zamani, sicaklik` |
-| `Batched` | false | true |
-
-Planlar aynı görünüyor ama arkadaki iş farklı. JSON'da her satırın bütün metni diskten okunup ayrıştırılmak zorunda. Filtre ve sütun seçimi ancak ayrıştırmadan sonra uygulanabiliyor. Parquet'te yalnızca `ReadSchema`'daki üç sütunun verisi okunuyor (6 sütundan 3'ü). Satır grubu istatistikleri (en küçük ve en büyük değer) `bolge = 'Akdeniz'` koşulunu hiç sağlamayan blokları atlamaya izin veriyor. `Batched: true` da sütunların vektörel (toplu) okunduğunu gösteriyor. Bu farkın süreye yansıması bizim veri boyutumuzda ölçülemeyecek kadar küçük kaldı.
+İki biçimin planında (`kanit/explain-0-json-parquet.txt`) aynı `PushedFilters` (`EqualTo(bolge,Akdeniz)`) ve aynı üç sütunlu `ReadSchema` görünüyor, ama arkadaki iş farklı. JSON'da her satırın bütün metni okunup ayrıştırılıyor; filtre ve sütun seçimi ancak bundan sonra uygulanabiliyor. Parquet'te yalnızca 6 sütundan 3'ünün verisi okunuyor, satır grubu istatistikleri koşulu sağlamayan blokları atlatıyor ve okuma vektörel (`Batched: true`). Plan karşılaştırması Ek E'de (Tablo E.2). Bu farkın süreye yansıması bizim veri boyutumuzda ölçülemeyecek kadar küçük kaldı.
 
 ## 5.2 Nesne deposu ve dizin düzeni (Z4)
 

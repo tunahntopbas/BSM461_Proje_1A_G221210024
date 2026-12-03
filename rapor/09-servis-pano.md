@@ -49,7 +49,6 @@ Bugün tek düğüm yetiyor. Sensör sayısı 100 katına çıkarsa (20.000 sens
 - **Önerilen:** dağıtım anahtarı `sensor_id`'nin hash'i, her düğümün içinde zamana göre parçalama (bugünkü hypertable). Böylece yazılar sensörlere göre bütün düğümlere yayılır. q1/q2 tek bir düğüme gider (sensör anahtarı sorguda var). q3, q4 ve q6 bütün düğümlere paralel gider ve her düğümde yalnızca son parçayı okur.
 - Kafka tarafında da anahtar aynı (`sensor_id`, bölüm 8.1). Bir sensörün olayları aynı Kafka bölümünde ve aynı veritabanı düğümünde kalır.
 
-Tek düğümde de "son parça" en çok yazılan parça. TimescaleDB'de bu bilinçli bir tasarım: son parça bellekte kalıyor, eski parçalar dokunulmadan duruyor. Tek makinede sorun değil, sorun yazının tek makineye sığmadığı an başlıyor.
 
 ## 9.5 Pano (Z9)
 
@@ -66,6 +65,4 @@ Grafana 11.3, `docker compose --profile servis-ts up -d` ile açılıyor: http:/
 
 Akış panellerinde bir olay, Kafka'ya varışından en geç 13–16 sn sonra veritabanında oluyor (bölüm 8.3, yerel checkpoint ile ölçüldü). Panonun 10 sn'lik yenilemesiyle birlikte ekrana en geç ~26 sn'de geliyor; kartın sınırı 30 sn. Toplu paneller ancak toplu iş ve `is/servis_yukle.py` yeniden çalıştırılınca değişiyor.
 
-Ekran görüntüleri:
-- `kanit/grafana-pano.png`: normal çalışma (üretici `--hiz 50`). Akış 2 boş, yani bütün sensörlerden olay geliyor. Toplu panellerde 14 günlük sonuçlar var.
-- `kanit/kirilma-deneyi-kafka-grafana.png`: Kafka durdurulduğunda. Akış 2 panelinde bütün sensörler susmuş görünüyor, zaman serisi 23:55'te kesiliyor (bölüm 11).
+Ekran görüntüleri Ek A'da: normal çalışma (Şekil A.2, `kanit/grafana-pano.png`; Akış 2 boş, yani bütün sensörlerden olay geliyor) ve Kafka durdurulduğunda (Şekil A.3, `kanit/kirilma-deneyi-kafka-grafana.png`; Akış 2'de bütün sensörler susmuş, zaman serisi 23:55'te kesiliyor).

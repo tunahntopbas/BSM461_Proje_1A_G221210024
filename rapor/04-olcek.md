@@ -27,17 +27,7 @@ Hesaplarda 142,58 bayt kullanıldı. Kafka'nın kayıt başlığı, anahtar ve s
 
 ## Parquet'te ne olur?
 
-Ölçüldü (bölüm 5.1, `kanit/olcumler.csv` satırları `z2_codec_*`). Aynı 3.000.000 satır (430,7 MB JSON) farklı biçimlerde yazıldı. 1095 günlük boyut, 26,98 TB'ın ölçülen orana bölünmesiyle hesaplandı. Parquet dosyaları tekrarlar atıldıktan sonra yazıldığı için oranlar binde 2 kadar iyimser.
-
-| Biçim | Ölçülen boyut | Ölçülen oran (JSON ÷ biçim) | 1095 günlük boyut (hesap) |
-|---|---|---|---|
-| JSON (ham) | 430,7 MB | 1,00 | 26,98 TB |
-| Parquet, sıkıştırmasız | 59,6 MB | 7,22 | 3,74 TB |
-| Parquet + snappy | 44,5 MB | 9,68 | 2,79 TB |
-| Parquet + gzip | 36,6 MB | 11,77 | 2,29 TB |
-| Parquet + zstd | 35,5 MB | 12,12 | 2,23 TB |
-
-Ham veriyi zstd'li Parquet olarak tutmak 3 yıllık hacmi yaklaşık 27 TB'tan 2,2 TB'a indiriyor. Günlük hacim 24,64 GB'tan 2,03 GB'a iniyor (24,64 ÷ 12,12). Bu da bizim 245 GB'lık diskte yaklaşık 120 güne karşılık geliyor; yani 3 yıl yine tek makineye sığmıyor.
+Bölüm 5.1'de aynı 3.000.000 satırı farklı biçimlerde yazıp ölçtük (`z2_codec_*`). Ölçülen küçülme oranlarıyla 1095 günlük 26,98 TB ham JSON; sıkıştırmasız Parquet'te 3,74 TB (7,22 kat), snappy ile 2,79 TB (9,68), gzip ile 2,29 TB (11,77), zstd ile 2,23 TB (12,12) eder (hesap). Günlük hacim zstd ile 24,64 GB'tan 2,03 GB'a iniyor; bu da 245 GB'lık diskimizde yaklaşık 120 gün demek. Yani 3 yıl sıkıştırılmış hâlde de tek makineye sığmıyor.
 
 ## Ortalama mı, tepe mi?
 
@@ -50,7 +40,7 @@ Ham veriyi zstd'li Parquet olarak tutmak 3 yıllık hacmi yaklaşık 27 TB'tan 2
 | Olay/s | 2.000 | 4.000 |
 | Veri hızı | 285,2 KB/s (2,28 Mbit/s) | 570,3 KB/s (4,56 Mbit/s) |
 
-Not: Kitin üreticisi `iot` şablonunda olayları günün saatlerine eşit dağıtıyor (`SAAT_AGIRLIK["iot"] = [1] * 24`). Yani kartın "tepe yük" koşulunu üretilen veri kendisi göstermiyor. Tepe yükü `--hiz` ile ayrı bir deneyde kendimiz oluşturduk; sonuç bölüm 11'de.
+Not: Kitin üreticisi `iot` şablonunda olayları günün saatlerine eşit dağıtıyor (`SAAT_AGIRLIK["iot"] = [1] * 24`). Tepe yükü bu yüzden `--hiz` ile ayrı bir deneyde kendimiz oluşturduk (bölüm 11).
 
 ## Tek makine mi, dağıtık mı?
 
@@ -60,10 +50,9 @@ Not: Kitin üreticisi `iot` şablonunda olayları günün saatlerine eşit dağ�
 ## İlk hangi bileşen tıkanır?
 
 Tepe yük deneyinde (bölüm 11) ilk tıkanan şey hız değil, uyarı gecikmesi oldu:
-- Akış checkpoint'i S3'teyken: yığın başına ~10 sn checkpoint yazımı yüzünden uyarı gecikmesinin üst sınırı 2.000 olay/s'de bile 37,5 sn'ye çıktı ve 30 sn'lik sınırı aştı. Checkpoint'i yerel diske alınca 8.000 olay/s'de en fazla 16,1 sn oldu (bölüm 8.3).
-- Spark akış işi ile toplu iş aynı 8 çekirdeği paylaşınca: toplu iş sürerken akış yığınları ortalama 3,0 sn'den 13,8 sn'ye, en uzunu 36,5 sn'ye çıktı (bölüm 11). Bellek taşmadı (toplam en fazla 4,02 GiB, OOM 0).
-- Üretici: Tek Python süreci bu makinede en fazla ~7.780 olay/s gönderebildi (`--hiz 8000` istendi). Kartın tepe yükü 4.000 olay/s bunun altında, ama 10x için üretici de tek süreç olarak yetmez.
-- Kafka: Tek düğüm, 8 bölüm (bölüm 8.1). Ölçtüğümüz hızlarda Kafka tarafında tıkanma görmedik.
+- Checkpoint S3'teyken uyarı gecikmesinin üst sınırı 2.000 olay/s'de 37,5 sn'ye çıktı (sınır 30 sn). Yerel diskte 8.000 olay/s'de en fazla 16,1 sn (bölüm 8.3).
+- Akış ve toplu iş aynı 8 çekirdeği paylaşınca akış yığınları ortalama 3,0 sn'den 13,8 sn'ye çıktı; bellek taşmadı (en fazla 4,02 GiB, OOM 0).
+- Üretici tek Python süreciyle en fazla ~7.780 olay/s gönderebildi. Kafka tarafında ölçtüğümüz hızlarda tıkanma görmedik.
 
 ## 10x ve 100x
 

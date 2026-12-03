@@ -57,4 +57,3 @@ Her ok için üç şey var: kaç kopya (bizde / üretimde), sıra garantisi, ba�
 | Üretici tek Python süreci, bu makinede en fazla ~7.780 olay/sn | Sensör ağının benzetimi; gerçek ağ kopmaları ve saat kaymaları çok daha karmaşık | Binlerce bağımsız cihaz, cihazda tampon ve saat eşitleme |
 | Hepsi tek makinede, Docker'a 4,786 GiB | **Ölçüldü:** iki Spark işi aynı anda çalışırken bütün kapsayıcılar toplam 3,89–4,02 GiB'a çıktı (üç koşu), sınıra 0,8 GiB kaldı | Bileşenler ayrı makinelerde, ayrı kaynak sınırlarıyla |
 
-Kitin altyapısında değiştirdiklerimiz README'deki "Kitten farklar" tablosunda: S3 sağlık denetimi (`127.0.0.1`), `matplotlib`, `servis-ts` profili (TimescaleDB ve Grafana), PostgreSQL JDBC paketi.

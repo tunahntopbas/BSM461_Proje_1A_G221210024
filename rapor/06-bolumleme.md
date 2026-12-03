@@ -4,15 +4,17 @@
 
 ## 6.1 Aday bölüm anahtarları
 
-| Anahtar | Farklı değer | 8 bölümdeki satırlar | Boş bölüm | En dolu ÷ ortalama |
-|---|---|---|---|---|
-| `sensor_id` | 200 (+ null) | 318.635 / 373.280 / 496.751 / 271.677 / 293.988 / 404.506 / 389.280 / 451.883 | 0 | 1,325 |
-| `bolge` | 7 (+ null) | 0 / 1.288.793 / 1.170 / 853.849 / 0 / 0 / 420.418 / 435.770 | 3 | 3,437 |
-| `tarih` | 14 | 0 / 428.580 / 428.570 / 214.285 / 1.071.425 / 428.570 / 214.285 / 214.285 | 1 | 2,857 |
-| `saat` (Türkiye saati) | 24 | 499.075 / 627.469 / 250.199 / 499.353 / 0 / 374.913 / 374.687 / 374.304 | 1 | 1,673 |
-| `sensor_id` + `saat` | 4.800 | 387.509 / 372.884 / 356.775 / 391.238 / 377.795 / 382.841 / 375.891 / 355.067 | 0 | 1,043 |
-| `bolge` + tuz (0–3) | 28 | 754.792 / 217.538 / 108.936 / 641.842 / 535.762 / 209.939 / 108.771 / 422.420 | 0 | 2,013 |
-| `bolge` + tuz (0–7) | 56 | 537.657 / 217.371 / 375.218 / 535.204 / 537.311 / 213.356 / 213.276 / 370.607 | 0 | 1,434 |
+| Anahtar | Farklı değer | Boş bölüm | En dolu ÷ ortalama |
+|---|---|---|---|
+| `sensor_id` | 200 (+ null) | 0 | 1,325 |
+| `bolge` | 7 (+ null) | 3 | 3,437 |
+| `tarih` | 14 | 1 | 2,857 |
+| `saat` (Türkiye saati) | 24 | 1 | 1,673 |
+| `sensor_id` + `saat` | 4.800 | 0 | 1,043 |
+| `bolge` + tuz (0–3) | 28 | 0 | 2,013 |
+| `bolge` + tuz (0–7) | 56 | 0 | 1,434 |
+
+8 bölümün tek tek satır sayıları Ek F'de (Tablo F.1).
 
 Ne görüyoruz?
 - Veri anahtarlar arasında neredeyse eşit dağılıyor: sensör başına olay sayısı en çok ortalamanın 1,10 katı (bölüm 10). Sıcak noktayı tek tek anahtarlar değil, farklı değer sayısının az olması yaratıyor. 7 bölge 8 bölüme dağıtılınca bölgeler hash'e göre çakışıyor: 3 bölüm boş kalıyor, bir bölüme 3 bölge düşüyor (1.288.793 satır). `tarih` için de aynı durum geçerli: 14 gün 8 bölüme düşünce bir bölüm 5 günü taşıyor.
@@ -33,7 +35,7 @@ Kafka'da mesaj anahtarı `sensor_id`. Üreticimiz `confluent-kafka` (librdkafka 
 - 3 bölümlü `olcum-bayt` konusu: 1.934 mesaj, 743 / 637 / 554 → oran 1,15 (bölüm 10'daki ölçüm).
 - 8 bölümle elle açılan `bolum-deneme-8` konusu (`--hiz 500 --sure 20`, 9.773 olay, Kafka'da 9.793 mesaj): 1.256 / 1.264 / 1.103 / 1.223 / 1.184 / 1.207 / 1.255 / 1.301 → oran 1,063 (`z3_kafka_8bolum_dagilim`).
 
-Asıl `sensorler` konusunun bölüm sayısı kartın hızına göre akış hattında hesaplandı. Konu ilk başta üreticinin otomatik açtığı 3 bölümle duruyordu; silinip 8 bölümle yeniden açıldı (bölüm 8.1). Sıra garantisi Kafka'da yalnızca bölüm içinde geçerli. Anahtar `sensor_id` olduğu için tek bir sensörün mesajları hep aynı bölüme gidiyor ve kendi aralarında sıralı kalıyor.
+Asıl `sensorler` konusunun bölüm sayısı (8) ve sıra garantisi bölüm 8.1'de. Anahtar `sensor_id` olduğu için bir sensörün mesajları hep aynı bölüme gidiyor ve kendi aralarında sıralı kalıyor.
 
 ## 6.4 Çoğaltma
 

@@ -17,7 +17,7 @@ RAPOR = os.path.join(KOK, "rapor")
 AD = "BSM461_Proje_1A_G221210024"
 SIRA = ["01-kapak.md", "02-ozet.md", "03-mimari.md", "04-olcek.md", "05-depolama.md", "06-bolumleme.md",
         "07-toplu-hat.md", "08-akis-hatti.md", "09-servis-pano.md", "10-veri-kalitesi.md", "11-kirilma.md",
-        "12-yz-beyani.md", "13-katki-beyani.md", "13a-kaynakca.md", "14-ekler.md"]
+        "13a-kaynakca.md", "12-yz-beyani.md", "13-katki-beyani.md", "14-ekler.md"]
 
 
 def satir_ici(t):
@@ -74,6 +74,9 @@ def md_html(metin, klasor, numarala=True):
             son_baslik = re.sub(r"^[\d.]+\s*", "", m.group(2))
             out.append(f"<h{n}>{satir_ici(m.group(2))}</h{n}>")
             i += 1
+        elif ikili := re.findall(r"!\[([^\]]*)\]\(([^)]+)\)", s) if re.match(r"^(!\[[^\]]*\]\([^)]+\)\s*){2}$", s) else None:
+            out.append('<figure class="ikili">' + "".join(re.sub(r"</?figure>", "", resim(y, klasor, a)) for a, y in ikili) + "</figure>")
+            i += 1
         elif m := re.match(r"^!\[([^\]]*)\]\(([^)]+)\)\s*$", s):
             out.append(resim(m.group(2), klasor, m.group(1)))
             # şeklin başlığı: hemen sonraki satırlarda "**Şekil" yoksa ekle
@@ -128,25 +131,26 @@ def md_html(metin, klasor, numarala=True):
 
 
 CSS = """
-@page { size: A4; margin: 1.8cm 1.8cm 1.8cm 1.8cm;
+@page { size: A4; margin: 1.5cm 1.5cm 1.5cm 1.5cm;
         @bottom-center { content: counter(page); font-size: 10pt; } }
-body { font-family: "Times New Roman", Times, serif; font-size: 11pt; line-height: 1.3; color: #111; }
-h1 { font-size: 17pt; margin: 0 0 10pt; page-break-before: always; }
-section.kapak h1 { page-break-before: avoid; }
-h2 { font-size: 14pt; margin: 16pt 0 6pt; } h3 { font-size: 12.5pt; margin: 12pt 0 4pt; }
+body { font-family: "Times New Roman", Times, serif; font-size: 11pt; line-height: 1.15; color: #111; }
+h1 { font-size: 16pt; margin: 14pt 0 6pt; }
+section.ekler h1 { page-break-before: always; }
+section.kapak { page-break-after: always; } section.kapak h1 { margin-top: 0; }
+h2 { font-size: 14pt; margin: 10pt 0 4pt; } h3 { font-size: 12pt; margin: 8pt 0 3pt; }
 h1, h2, h3 { page-break-after: avoid; font-family: Arial, Helvetica, sans-serif; }
-p { margin: 0 0 7pt; text-align: justify; }
+p { margin: 0 0 5pt; text-align: justify; }
 table { border-collapse: collapse; width: 100%; margin: 4pt 0 10pt; font-size: 11pt; page-break-inside: auto; }
 section.ayni h1 { page-break-before: avoid; margin-top: 24pt; }
-th, td { border: 0.6pt solid #888; padding: 2.5pt 4pt; vertical-align: top; text-align: left; }
-th { background: #eee; } tr { page-break-inside: avoid; }
+th, td { border: 0.6pt solid #888; padding: 1.5pt 3pt; vertical-align: top; text-align: left; overflow-wrap: break-word; }
+th { background: #eee; } tr { page-break-inside: auto; }
+section.ekler td, section.ekler th { overflow-wrap: anywhere; }
 code { font-family: Menlo, Consolas, monospace; font-size: 11pt; background: #f3f3f3; padding: 0 2pt;
        word-break: break-all; }
-pre { background: #f6f6f6; border: 0.5pt solid #ccc; padding: 5pt; font-size: 11pt; white-space: pre-wrap;
-      page-break-inside: avoid; } pre code { background: none; font-size: 11pt; }
+pre { background: #f6f6f6; border: 0.5pt solid #ccc; padding: 5pt; font-size: 11pt; white-space: pre-wrap; } pre code { background: none; font-size: 11pt; }
 p.etiket { margin: 8pt 0 3pt; text-align: left; }
 figure { margin: 6pt 0 2pt; text-align: center; page-break-inside: avoid; }
-img { max-width: 100%; max-height: 17cm; }
+img { max-width: 100%; max-height: 7cm; } figure.ikili img { width: 49.5%; max-height: none; vertical-align: top; }
 ul, ol { margin: 0 0 7pt 0; padding-left: 18pt; } li { margin-bottom: 2pt; }
 .sayfa { page-break-after: always; }
 """
@@ -154,7 +158,7 @@ ul, ol { margin: 0 0 7pt 0; padding-left: 18pt; } li { margin-bottom: 2pt; }
 
 def olcum_tablosu():
     """Ek C: kanit/olcumler.csv'nin tamamı, Markdown tablosu olarak."""
-    satirlar = ["**Tablo C.1.** Ölçümler (`kanit/olcumler.csv`).", "",
+    satirlar = ["**Tablo G.1.** Ölçümler (`kanit/olcumler.csv`).", "",
                 "| # | Ölçüm | Değer | Birim | Yöntem | Tekrar | Not |", "|---|---|---|---|---|---|---|"]
     temiz = lambda x: (x or "").replace("|", "/").replace("\n", " ")
     for i, r in enumerate(csv.DictReader(open(os.path.join(KOK, "kanit", "olcumler.csv"), encoding="utf-8")), 1):
@@ -169,7 +173,7 @@ def main():
         yol = os.path.join(RAPOR, ad)
         if not os.path.exists(yol):
             sys.exit(f"eksik bölüm: rapor/{ad}")
-        sinif = ' class="kapak"' if ad.startswith("01") else ' class="ayni"' if ad.startswith("13") else ""
+        sinif = ' class="kapak"' if ad.startswith("01") else ' class="ekler"' if ad.startswith("14") else ""
         metin = open(yol, encoding="utf-8").read().replace("<!-- OLCUMLER -->", olcum_tablosu())
         govde.append(f"<section{sinif}>" + md_html(metin, RAPOR, numarala=ad[:2] not in ("01", "14")) + "</section>")
     belge = (f'<!doctype html><html lang="tr"><head><meta charset="utf-8"><title>{AD}</title>'
