@@ -1,0 +1,25 @@
+ATOMİK YAZMA DENEYİ (Z7) — Zeynep Azap
+Tarih: 3 Aralık 2026, 21:55–22:05 (Türkiye saati). Bilgisayar: Windows 11 Pro 10.0.26200, RAM 15.7 GiB, Docker 7.6 GiB, WSL 2 / Ubuntu
+Betik: analiz/atomik_deney.py. Kaynak: s3a://tablolar/iot (sıfırdan kurulum testinde yazılan Delta tablosu).
+Yöntem: hazirla (surum=1 tam yazma) → yaz delta ve yaz parquet (surum=2, yazma sürerken spark-submit kill -9 ile kesildi; kesme anı S3 listelemesiyle belirlendi) → oku.
+İlk deneme geçersiz: ilk denemede kesme elle (yazma başladı satırından birkaç saniye sonra) yapıldı; iki kesme de Spark S3'e yeni dosya yazmadan önce geldi,
+oku iki hedefi de değişmemiş gösterdi (64 dosya, 2.992.864 satır) ve deneme geçersiz sayılıp kesme anı S3 listelemesiyle yeniden yapıldı.
+hazirla ve yaz komutlarının çıktıları ile kesme anındaki dosya sayıları ayrı bir dosyada tutuldu (depoya eklenmedi).
+
+== oku (yarıda kesilen yazmalardan sonra iki hedef) ==
+$ docker compose exec spark spark-submit analiz/atomik_deney.py oku
+[delta] s3a://tablolar/iot_atomik
+  dosya: toplam 87, veri .parquet 86, _temporary altında 0, _SUCCESS yok
+  okunan satır: surum=1: 2,992,864   toplam 2,992,864
++-------+-------------------+---------+
+|version|timestamp          |operation|
++-------+-------------------+---------+
+|0      |2026-12-03 18:56:10|WRITE    |
++-------+-------------------+---------+
+
+[parquet] s3a://islenmis/iot_atomik
+  dosya: toplam 22, veri .parquet 0, _temporary altında 22, _SUCCESS yok
+  OKUMA HATASI: AnalysisException: [UNABLE_TO_INFER_SCHEMA] Unable to infer schema for Parquet. It must be specified manually.
+
+== Karşılaştırma ==
+Benim ölçümümde de ekibinkiyle aynı sonuç çıktı: Delta, diskte 22 yarım surum=2 dosyası olmasına rağmen eski sürümü 2.992.864 satırla eksiksiz okudu ve çıplak Parquet UNABLE_TO_INFER_SCHEMA hatasıyla okunamadı; tek fark satır sayısıdır (ekipte 2.992.895), o da üreticinin her kurulumda farklı rastgele veri üretmesinden kaynaklanıyor — iki ölçümde de okunan satır sayısı, hazirla adımında yazılan satır sayısına eşit.

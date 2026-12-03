@@ -1,0 +1,160 @@
+SIFIRDAN KURULUM TESTİ — Zeynep Azap
+Tarih: 3 Aralık 2026, 21:30–21:50 (Türkiye saati)
+Bilgisayar: Microsoft Windows 11 Pro 10.0.26200, RAM 15.7 GiB, Docker Desktop 29.9.3 (Docker'a verilen bellek 7.6 GiB)
+Terminal: WSL 2 / Ubuntu (README: "Komutları PowerShell ya da WSL terminalinde çalıştırın")
+Başlangıç durumu: bilgisayarda bsm461 kapsayıcısı, birimi ya da imajı yok (imajlar dahil sıfırdan indirildi)
+Toplam süre: ~19 dk (klonlama 21:30:57 → Grafana akış panellerinin dolduğu görüldü 21:50). Adım 0–6: 9 dk 36 sn.
+Takıldığım adım: yok (bu çalıştırmada bütün adımlar çıkış kodu 0 ile bitti).
+Yöntem: README'deki "Bizim hattımızı sıfırdan çalıştırmak" bölümünün adımları yazıldığı sırayla, değiştirilmeden çalıştırıldı.
+Uzun çıktılarda yalnızca ilk ve son satırlar verildi.
+
+── Adım 0 ─ 21:30:57 ─ 9 sn, çıkış kodu 0
+$ git clone https://github.com/tunahntopbas/BSM461_Proje_1A_G221210024.git && cd BSM461_Proje_1A_G221210024
+  Cloning into 'BSM461_Proje_1A_G221210024'...
+  Updating files: 100% (120/120), done.
+
+── Adım 1 ─ 21:31:06 ─ 148 sn, çıkış kodu 0
+$ docker compose up -d
+   Image apache/kafka:4.0.0 Pulling 
+   Image bsm461-araclar:2 Pulling 
+   Image bsm461-araclar:2 Pulling 
+   Image apache/spark:3.5.3-scala2.12-java17-python3-ubuntu Pulling 
+   Image chrislusf/seaweedfs:4.48 Pulling 
+   Image bsm461-araclar:2 pull access denied for bsm461-araclar, repository does not exist or may require 'docker login' 
+   Image bsm461-araclar:2 pull access denied for bsm461-araclar, repository does not exist or may require 'docker login' 
+  (beklenen: bsm461-araclar imajı Docker Hub'da yok, compose onu araclar/Dockerfile'dan yerelde kurdu)
+   35e38a4b206f Pulling fs layer 0B
+    [... 4064 satır atlandı ...]
+   Container bsm461-s3 Healthy 
+   Container bsm461-s3-kur Starting 
+   Container bsm461-s3-kur Started 
+   Container bsm461-kafka Healthy 
+   Container bsm461-spark Starting 
+   Container bsm461-araclar Starting 
+   Container bsm461-spark Started 
+   Container bsm461-araclar Started 
+
+── Adım 1 ─ 21:33:34 ─ 26 sn, çıkış kodu 0
+$ ./dogrula.sh
+  ── Kapsayıcılar ─────────────────────────────────────────────
+  NAME             IMAGE                                                COMMAND                  SERVICE   CREATED          STATUS                    PORTS
+  bsm461-araclar   bsm461-araclar:2                                     "sleep infinity"         araclar   13 seconds ago   Up Less than a second     
+  bsm461-kafka     apache/kafka:4.0.0                                   "/__cacert_entrypoin…"   kafka     13 seconds ago   Up 12 seconds (healthy)   0.0.0.0:9092->9092/tcp, [::]:9092->9092/tcp
+  bsm461-s3        chrislusf/seaweedfs:4.48                             "/entrypoint.sh serv…"   s3        13 seconds ago   Up 12 seconds (healthy)   0.0.0.0:8333->8333/tcp, [::]:8333->8333/tcp
+  bsm461-spark     apache/spark:3.5.3-scala2.12-java17-python3-ubuntu   "/opt/entrypoint.sh …"   spark     13 seconds ago   Up Less than a second     0.0.0.0:4040->4040/tcp, [::]:4040->4040/tcp
+  ── Servis denemeleri ────────────────────────────────────────
+    ✅  Kafka  · yaz → oku                             yazılan mesaj geri okundu
+    ✅  S3     · kovalar ve yaz → oku                  kovalar: ham, islenmis, tablolar · yaz/oku çalışıyor
+    ✅  DuckDB · s3:// üzerinden Parquet               DuckDB s3:// üzerinden Parquet yazdı ve okudu (1 satır)
+    ➖  Elasticsearch (yalnızca --profile arama ile)   kapalı — açmak için: docker compose --profile arama up -d
+    ➖  MongoDB (yalnızca --profile servis ile)        kapalı — açmak için: docker compose --profile servis up -d
+    🎉 Çekirdek kit çalışıyor.
+
+── Adım 1 ─ 21:34:00 ─ 123 sn, çıkış kodu 0
+$ ./dogrula.sh --tam
+  ── Kapsayıcılar ─────────────────────────────────────────────
+  NAME             IMAGE                                                COMMAND                  SERVICE   CREATED          STATUS                    PORTS
+  bsm461-araclar   bsm461-araclar:2                                     "sleep infinity"         araclar   38 seconds ago   Up 26 seconds             
+  bsm461-kafka     apache/kafka:4.0.0                                   "/__cacert_entrypoin…"   kafka     38 seconds ago   Up 38 seconds (healthy)   0.0.0.0:9092->9092/tcp, [::]:9092->9092/tcp
+  bsm461-s3        chrislusf/seaweedfs:4.48                             "/entrypoint.sh serv…"   s3        38 seconds ago   Up 37 seconds (healthy)   0.0.0.0:8333->8333/tcp, [::]:8333->8333/tcp
+  bsm461-spark     apache/spark:3.5.3-scala2.12-java17-python3-ubuntu   "/opt/entrypoint.sh …"   spark     38 seconds ago   Up 26 seconds             0.0.0.0:4040->4040/tcp, [::]:4040->4040/tcp
+  ── Servis denemeleri ────────────────────────────────────────
+    ✅  Kafka  · yaz → oku                             yazılan mesaj geri okundu
+    ✅  S3     · kovalar ve yaz → oku                  kovalar: ham, islenmis, tablolar · yaz/oku çalışıyor
+    ✅  DuckDB · s3:// üzerinden Parquet               DuckDB s3:// üzerinden Parquet yazdı ve okudu (1 satır)
+    ➖  Elasticsearch (yalnızca --profile arama ile)   kapalı — açmak için: docker compose --profile arama up -d
+    ➖  MongoDB (yalnızca --profile servis ile)        kapalı — açmak için: docker compose --profile servis up -d
+    🎉 Çekirdek kit çalışıyor.
+  ── Spark denemesi (ilk seferde kütüphaneler indirilir) ──────
+  ✅ Spark → S3 Parquet yazdı ve okudu (1000 satır)
+  ✅ Delta Lake: 2 sürüm · zaman yolculuğu (sürüm 0) 1000 satır
+  ✅ Spark → Kafka okudu ('kit-dogrulama' konusunda 2 mesaj)
+  🎉 Spark tarafı çalışıyor.
+
+── Adım 2 ─ 21:36:03 ─ 107 sn, çıkış kodu 0
+$ docker compose --profile servis-ts up -d
+   Image timescale/timescaledb:2.17.2-pg16 Pulling 
+   Image grafana/grafana-oss:11.3.1 Pulling 
+   ff56c6791342 Pulling fs layer 0B
+   498f049facdb Pulling fs layer 0B
+   0b9117c969e0 Pulling fs layer 0B
+   a5b59ee76924 Pulling fs layer 0B
+   c217fc917f72 Pulling fs layer 0B
+   da9db072f522 Pulling fs layer 0B
+    [... 2143 satır atlandı ...]
+   Container bsm461-s3 Healthy 
+   Container bsm461-s3-kur Starting 
+   Container bsm461-timescaledb Started 
+   Container bsm461-timescaledb Waiting 
+   Container bsm461-s3-kur Started 
+   Container bsm461-timescaledb Healthy 
+   Container bsm461-grafana Starting 
+   Container bsm461-grafana Started 
+
+── Adım 3 ─ 21:37:50 ─ 40 sn, çıkış kodu 0
+$ docker compose exec araclar python araclar/uretici.py --grup G221210024 --sablon iot --toplu 3000000 --gun 14
+    s3://ham/boyut/iot/sensorler.csv  (200 satır · boyut tablosu)
+    s3://ham/iot/tarih=2026-11-19/parca-6e5e5f55.jsonl  (214.285 olay)
+    s3://ham/iot/tarih=2026-11-20/parca-8ce3510a.jsonl  (214.285 olay)
+    s3://ham/iot/tarih=2026-11-21/parca-13a4706e.jsonl  (214.285 olay)
+    s3://ham/iot/tarih=2026-11-22/parca-c7132005.jsonl  (214.285 olay)
+    s3://ham/iot/tarih=2026-11-23/parca-b66df5b1.jsonl  (214.285 olay)
+    s3://ham/iot/tarih=2026-11-24/parca-2c319556.jsonl  (214.285 olay)
+    s3://ham/iot/tarih=2026-11-25/parca-efca2031.jsonl  (214.285 olay)
+    s3://ham/iot/tarih=2026-11-26/parca-ec26d585.jsonl  (214.285 olay)
+    s3://ham/iot/tarih=2026-11-27/parca-6aa4e9e3.jsonl  (214.285 olay)
+    s3://ham/iot/tarih=2026-11-28/parca-a6215164.jsonl  (214.285 olay)
+    s3://ham/iot/tarih=2026-11-29/parca-c5959c2d.jsonl  (214.285 olay)
+    s3://ham/iot/tarih=2026-11-30/parca-31597ecc.jsonl  (214.285 olay)
+    s3://ham/iot/tarih=2026-12-01/parca-aa6173c1.jsonl  (214.285 olay)
+    s3://ham/iot/tarih=2026-12-02/parca-bc23259e.jsonl  (214.295 olay)
+  ✓ toplam 3.000.000 satır S3'e yazıldı (içinde 5.925 tekrar) · grup G221210024
+
+── Adım 4 ─ 21:38:30 ─ 48 sn, çıkış kodu 0
+$ docker compose exec spark spark-submit is/toplu_is.py
+  ham satır: 3,000,000
+  tekrar eden (atılan): 5,925
+  sensor_id yok (karantina): 1,211
+  bolge boyut tablosundan dolduruldu: 1,148
+  alan bazında null/eksik (ham): sensor_id=1213, bolge=1149, sicaklik=1204, nem=1220, titresim=1172
+  titreşim dağılımı (ham): <0.5=2,986,758, 0.5-1.0=1, 1.0-1.5=0, >=1.5=12,069
+  Delta yazıldı: s3a://tablolar/iot   (15.1 s)
+  beklenen olay / sensör (ortanca): 15,332
+  explain yazıldı: /kit/kanit/explain-1.txt
+  toplu sonuçlar yazıldı (5.0 s)
+  +------+------+---------+-------------+
+  | model|sensor|ort_kayip|anomali_orani|
+  +------+------+---------+-------------+
+  |TX-200|    24|   0.0347|      0.01175|
+  | SN-10|    43|    0.026|      0.00307|
+  |TX-100|    40|   0.0338|      0.00299|
+  |  KM-5|    45|   0.0295|      0.00296|
+  | SN-12|    48|   0.0188|      0.00292|
+  +------+------+---------+-------------+
+  toplam süre: 41.9 s
+
+── Adım 5 ─ 21:39:18 ─ 74 sn, çıkış kodu 0
+$ docker compose exec spark spark-submit is/servis_yukle.py
+  sensorler: 200 satır (2.3 s)
+  toplu1: 168 satır (3.8 s)
+  toplu2: 200 satır (1.4 s)
+  sensor_dakika (geçmiş 2026-11-19 – 2026-12-02): 2,106,599 satır (57.3 s)
+
+── Adım 6 ─ 21:40:32 ─ 1 sn, çıkış kodu 0
+$ docker compose exec kafka /opt/kafka/bin/kafka-topics.sh --bootstrap-server localhost:9092 --create --topic sensorler --partitions 8 --replication-factor 1 --config retention.ms=604800000
+  Picked up JAVA_TOOL_OPTIONS: -XX:+IgnoreUnrecognizedVMOptions -XX:UseSVE=0
+  Created topic sensorler.
+
+── Adım 7 ─ 21:45:58 (açık kalan iş)
+$ docker compose exec spark spark-submit is/akis_iskelet.py
+  18:46:04 WARN ResolveWriteToStream: spark.sql.adaptive.enabled is not supported in streaming DataFrames/Datasets and will be disabled.
+
+── Adım 8 ─ 21:47:35 (ayrı terminalde, açık kalan iş)
+$ docker compose exec araclar python araclar/uretici.py --grup G221210024 --sablon iot --hiz 50
+  %4|1796323656.188|GETPID|rdkafka#producer-1| [thrd:main]: Failed to acquire idempotence PID from broker kafka:29092/1: Broker: Coordinator load in progress: retrying
+  (%4 = librdkafka uyarısı; Kafka koordinatörü hazırlanırken üretici kendiliğinden yeniden denedi)
+
+── Sonuç
+Grafana (http://localhost:3000, "IoT Telemetri — G221210024"): "Dakika başına olay ve anomali sayısı" paneli 21:46'dan itibaren doldu,
+dakikada ~2.900 olay (üretici saniyede 50 olay gönderiyor); "Toplu 1" ısı tablosu da toplu iş sonuçlarıyla dolu. Hat uçtan uca çalıştı.
+Karşılaştırma (README, Apple M1): toplu iş README'de ~2–4 dk; bu bilgisayarda 41.9 s (Delta yazma 15.1 s).
