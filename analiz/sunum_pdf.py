@@ -149,7 +149,7 @@ SLAYTLAR = [
      "is/toplu_is.py · rapor bölüm 7"),
 
     ("Sorular", "10–12 dk · hepimiz",
-     "<div class='sorular'><p>github.com/tunahntopbas/IoT-Telemetri</p>"
+     "<div class='sorular'><p>github.com/tunahntopbas/BSM461_Proje_1A_G221210024</p>"
      "<p class='alt'>Her ölçüm: kanit/olcumler.csv · deney betikleri: analiz/ · rapor: rapor/BSM461_Proje_1A_G221210024.pdf</p></div>",
      ""),
 

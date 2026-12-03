@@ -22,7 +22,7 @@ Son teslim: 11 Aralık 2026 Cuma 23.59 (geç teslim yok). Sunum 13–14. hafta, 
 ## Puan kaybettirenler
 Ölçülmemiş sayı → bileşen 0 · uydurma kaynak → −10 · README ile ayağa kalkmıyor → Z5 ve Z8 yarı puan · kopya → proje 0 · geç teslim kabul yok.
 ## Teslim
-Rapor PDF ≤25 sayfa (ekler hariç, ≥11 punto, şekil/tablo numaralı, her sayının birimi) → SABIS: BSM461_Proje_1A_G221210024.pdf · Sunum PDF ..._sunum.pdf (ilk slayt doldurulmuş şema) · Katkı beyanı (raporun son sayfası, üç üye) · Açık depo BSM461_Proje_1A_G221210024 (şimdilik IoT-Telemetri) · git tag teslim + commit hash kapakta · README ile sıfırdan çalıştırma denemesi. Ham veri depoya girmez.
+Rapor PDF ≤25 sayfa (ekler hariç, ≥11 punto, şekil/tablo numaralı, her sayının birimi) → SABIS: BSM461_Proje_1A_G221210024.pdf · Sunum PDF ..._sunum.pdf (ilk slayt doldurulmuş şema) · Katkı beyanı (raporun son sayfası, üç üye) · Açık depo BSM461_Proje_1A_G221210024 · git tag teslim + commit hash kapakta · README ile sıfırdan çalıştırma denemesi. Ham veri depoya girmez.
 ## Depo düzeni
 README.md, docker-compose.yml, is/, analiz/, uretici/ (değiştirilirse), kanit/{ortam.png, senaryo.txt, spark-ui-*.png, explain-*.txt, olcumler.csv (ne, kaç kez, sonuç), kirilma-deneyi.*}
 ## Rapor yapısı (bu sırayla)

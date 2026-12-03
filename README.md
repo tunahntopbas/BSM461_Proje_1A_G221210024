@@ -19,8 +19,8 @@ Gerekenler: Docker Desktop (Docker'a en az 5 GB bellek), git, 20 GB boş disk. K
 
 ```bash
 # 0) Depoyu indirin ve klasöre girin
-git clone https://github.com/tunahntopbas/IoT-Telemetri.git
-cd IoT-Telemetri
+git clone https://github.com/tunahntopbas/BSM461_Proje_1A_G221210024.git
+cd BSM461_Proje_1A_G221210024
 
 # 1) Çekirdek kit: Kafka, S3, Spark, araçlar. Sonra doğrulama (bölüm 2)
 docker compose up -d
@@ -110,8 +110,8 @@ aynı anda **tek** Spark işi çalıştırın ve kullanmadığınız Kibana'yı 
 ## 2. Kurulum — beş adım
 
 ```bash
-# 1) Kit klasörüne girin (bu depoda: git clone ile indirdiğiniz IoT-Telemetri klasörü)
-cd IoT-Telemetri
+# 1) Kit klasörüne girin (bu depoda: git clone ile indirdiğiniz BSM461_Proje_1A_G221210024 klasörü)
+cd BSM461_Proje_1A_G221210024
 
 # 2) Çekirdeği başlatın (ilk seferde imajlar indirilir: 5–15 dakika)
 docker compose up -d
