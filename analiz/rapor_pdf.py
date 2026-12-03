@@ -128,7 +128,7 @@ def md_html(metin, klasor, numarala=True):
 
 
 CSS = """
-@page { size: A4; margin: 2.2cm 2cm 2.2cm 2cm;
+@page { size: A4; margin: 1.8cm 1.8cm 1.8cm 1.8cm;
         @bottom-center { content: counter(page); font-size: 10pt; } }
 body { font-family: "Times New Roman", Times, serif; font-size: 11pt; line-height: 1.3; color: #111; }
 h1 { font-size: 17pt; margin: 0 0 10pt; page-break-before: always; }
@@ -140,10 +140,10 @@ table { border-collapse: collapse; width: 100%; margin: 4pt 0 10pt; font-size: 1
 section.ayni h1 { page-break-before: avoid; margin-top: 24pt; }
 th, td { border: 0.6pt solid #888; padding: 2.5pt 4pt; vertical-align: top; text-align: left; }
 th { background: #eee; } tr { page-break-inside: avoid; }
-code { font-family: Menlo, Consolas, monospace; font-size: 10pt; background: #f3f3f3; padding: 0 2pt;
+code { font-family: Menlo, Consolas, monospace; font-size: 11pt; background: #f3f3f3; padding: 0 2pt;
        word-break: break-all; }
-pre { background: #f6f6f6; border: 0.5pt solid #ccc; padding: 5pt; font-size: 9.5pt; white-space: pre-wrap;
-      page-break-inside: avoid; } pre code { background: none; font-size: 9.5pt; }
+pre { background: #f6f6f6; border: 0.5pt solid #ccc; padding: 5pt; font-size: 11pt; white-space: pre-wrap;
+      page-break-inside: avoid; } pre code { background: none; font-size: 11pt; }
 p.etiket { margin: 8pt 0 3pt; text-align: left; }
 figure { margin: 6pt 0 2pt; text-align: center; page-break-inside: avoid; }
 img { max-width: 100%; max-height: 17cm; }
