@@ -1,16 +1,12 @@
 # 13. Katkı beyanı
 
-Yönergenin önerdiği üç sorumluluk alanına göre işi bölüştük. Z0 (mimari şema) ve Z11 (kırılma) bölümlerini birlikte yazdık. Sunumda herkes kendi alanına yakın bir bölümü anlatıyor.
-
 **Tablo 13.1.** Üyelerin yaptığı işler
 
-| Üye | Birincil sorumluluk | Yaptığı işler | Sunumda |
-|---|---|---|---|
-| Veli Tunahan Topbaş (G221210024) | Akış hattı ve servis (Z3, Z6, Z8, Z9) | Kit kurulumu ve senaryo kartı; Kafka konu tasarımı, akış işi, watermark ve checkpoint deneyleri; TimescaleDB ve Grafana; depo düzeni ve README | Slayt 1–4: omurga, ölçek, watermark, checkpoint |
-| Zeynep Azap (G231210056) | Depolama ve toplu hat (Z2, Z4, Z5, Z7) | JSON/Parquet ve sıkıştırma ölçümleri, S3 dosya düzeni, toplu iş ve explain/Spark UI incelemesi, Delta ve atomik yazma deneyi | Slayt 5–6: Delta kararı, canlı gösterim |
-| Behiç Balkaya (G231210451) | Veri kalitesi, bulgular, kırılma (Z1, Z10, Z11) | Ölçek hesabı, KVKK notu, kirli veri tablosu, iki toplu sorunun grafikleri ve bulguları, kırılma deneylerinin derlenmesi | Slayt 7–9: Kafka kesintisi, kurtarma, bulgu |
-
-Bu tablo üç üyenin ortak onayıyla yazılmıştır.
+| Üye | Yaptığı işler | Sunumda |
+|---|---|---|
+| Veli Tunahan Topbaş (G221210024) | Depo ve kit kurulumu; toplu ve akış hattı kodu; servis deposu ve pano; ölçüm ve kırılma deneyleri; raporun yazımı | Omurga şeması, senaryo kartı, 1. karar (watermark ve checkpoint) |
+| Zeynep Azap (G231210056) | README ile sıfırdan kurulum testi kendi bilgisayarında (Windows 11, ~19 dk, hiçbir adımda takılmadı; `kanit/sifirdan-kurulum-zeynep.txt`); Delta atomik yazma deneyinin tekrarı (Delta eski sürümü 2.992.864 satırla eksiksiz okudu, Parquet okunamadı; `kanit/atomik-yazma-deneyi-zeynep.txt`) | 2. karar (Delta), canlı gösterim |
+| Behiç Balkaya (G231210451) | Kafka kesintisi ve kurtarma deneyinin tekrarı (kayıp 0; `kanit/kirilma-deneyi-kafka-*-behic.txt`); Toplu 2 bulgusunun kendi Spark SQL sorgusuyla doğrulanması (TX-200 %1,175, kaybı %20'yi aşan 15 sensörün hepsi 13'ün katı; `kanit/toplu2-dogrulama-behic.txt`) | Kırılma deneyi, bulgu |
 
 | Üye | Onay | Tarih |
 |---|---|---|
