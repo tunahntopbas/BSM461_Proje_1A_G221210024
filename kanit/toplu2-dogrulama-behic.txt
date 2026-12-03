@@ -1,0 +1,86 @@
+TOPLU 2 BULGUSU DOĞRULAMA (Behiç) — s3a://tablolar/iot Delta tablosundan Spark SQL
+
+== Sorgu (PySpark / Spark SQL) ==
+
+spark.read.format("delta").load("s3a://tablolar/iot").createOrReplaceTempView("iot")
+
+-- (a) Her sensör modelinin anomali oranı (anomali / gelen olay, %)
+SELECT
+    model,
+    COUNT(DISTINCT sensor_id) AS sensor_sayisi,
+    COUNT(*) AS gelen_olay,
+    SUM(CASE WHEN titresim > 1.0 THEN 1 ELSE 0 END) AS anomali_sayisi,
+    ROUND(100.0 * SUM(CASE WHEN titresim > 1.0 THEN 1 ELSE 0 END) / COUNT(*), 3) AS anomali_yuzde
+FROM iot
+GROUP BY model
+ORDER BY anomali_yuzde DESC;
+
+-- (b) Veri kaybı %20'nin üstünde olan sensörler ve numaraları
+WITH sensor_ozet AS (
+    SELECT
+        sensor_id,
+        CAST(regexp_extract(sensor_id, '([0-9]+)', 1) AS INT) AS sensor_no,
+        FIRST(model) AS model,
+        FIRST(kurulum_yili) AS kurulum_yili,
+        COUNT(*) AS gelen_olay
+    FROM iot
+    GROUP BY sensor_id
+),
+beklenen AS (
+    SELECT percentile_approx(gelen_olay, 0.5) AS ortanca_olay
+    FROM sensor_ozet
+)
+SELECT
+    s.sensor_id,
+    s.sensor_no,
+    MOD(s.sensor_no, 13) AS mod_13,
+    s.model,
+    s.kurulum_yili,
+    s.gelen_olay,
+    b.ortanca_olay AS beklenen_olay,
+    ROUND(100.0 * GREATEST(0.0, 1.0 - s.gelen_olay / b.ortanca_olay), 2) AS kayip_yuzde
+FROM sensor_ozet s
+CROSS JOIN beklenen b
+WHERE (1.0 - s.gelen_olay / b.ortanca_olay) > 0.20
+ORDER BY s.sensor_no;
+
+== Çıktı ==
+
+=== (a) Model bazinda anomali orani (%) ===
++------+-------------+----------+--------------+-------------+
+|model |sensor_sayisi|gelen_olay|anomali_sayisi|anomali_yuzde|
++------+-------------+----------+--------------+-------------+
+|TX-200|24           |356180    |4186          |1.175        |
+|SN-10 |43           |644316    |1975          |0.307        |
+|TX-100|40           |594882    |1777          |0.299        |
+|KM-5  |45           |671528    |1990          |0.296        |
+|SN-12 |48           |725958    |2117          |0.292        |
++------+-------------+----------+--------------+-------------+
+
+=== (b) Veri kaybi %20 ustundeki sensorler ===
++----------+---------+------+------+------------+----------+-------------+-----------+
+|sensor_id |sensor_no|mod_13|model |kurulum_yili|gelen_olay|beklenen_olay|kayip_yuzde|
++----------+---------+------+------+------------+----------+-------------+-----------+
+|sensor-013|13       |0     |TX-100|2018        |10874     |15332        |29.08      |
+|sensor-026|26       |0     |KM-5  |2019        |10786     |15332        |29.65      |
+|sensor-039|39       |0     |SN-10 |2021        |10618     |15332        |30.75      |
+|sensor-052|52       |0     |TX-100|2025        |10860     |15332        |29.17      |
+|sensor-065|65       |0     |SN-12 |2022        |10790     |15332        |29.62      |
+|sensor-078|78       |0     |SN-12 |2024        |10650     |15332        |30.54      |
+|sensor-091|91       |0     |TX-200|2021        |10850     |15332        |29.23      |
+|sensor-104|104      |0     |SN-10 |2025        |10833     |15332        |29.34      |
+|sensor-117|117      |0     |TX-100|2020        |10653     |15332        |30.52      |
+|sensor-130|130      |0     |KM-5  |2020        |10796     |15332        |29.59      |
+|sensor-143|143      |0     |TX-100|2018        |10653     |15332        |30.52      |
+|sensor-156|156      |0     |KM-5  |2018        |10839     |15332        |29.3       |
+|sensor-169|169      |0     |TX-200|2022        |10613     |15332        |30.78      |
+|sensor-182|182      |0     |KM-5  |2020        |10707     |15332        |30.17      |
+|sensor-195|195      |0     |SN-10 |2020        |10765     |15332        |29.79      |
++----------+---------+------+------+------------+----------+-------------+-----------+
+
+Kaybi %20'yi asan toplam sensor sayisi: 15
+Sensor numaralari: [13, 26, 39, 52, 65, 78, 91, 104, 117, 130, 143, 156, 169, 182, 195]
+Hepsi 13'un kati mi?: True
+
+== Grup sonucuyla karşılaştırma ==
+Fark yok: TX-200 %1,175 (grup sonucu %1,17), diğer dört model %0,292–%0,307 (grup sonucu ~%0,30) çıktı ve veri kaybı %20'yi aşan 15 sensörün tamamı (%29,08–%30,78 kayıpla) 13'ün katı olarak birebir doğrulandı.
