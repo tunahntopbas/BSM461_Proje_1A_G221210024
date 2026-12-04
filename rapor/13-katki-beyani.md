@@ -10,6 +10,6 @@
 
 | Üye | Onay | Tarih |
 |---|---|---|
-| Veli Tunahan Topbaş | | |
+| Veli Tunahan Topbaş | Onaylıyorum | 04.12.2026 |
 | Zeynep Azap | | |
 | Behiç Balkaya | | |
