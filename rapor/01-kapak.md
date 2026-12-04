@@ -11,7 +11,7 @@
 | Üyeler | Veli Tunahan Topbaş (G221210024), Zeynep Azap (G231210056), Behiç Balkaya (G231210451) |
 | Şablon | 3 — IoT sensör telemetrisi (`iot`) |
 | Depo | https://github.com/tunahntopbas/BSM461_Proje_1A_G221210024 |
-| Teslim commit'i | `teslim` etiketi: `749b4fc9b1a52e650aa1d21083270c7f9191b955` |
+| Teslim commit'i | `teslim` etiketi: `ccd20c60fc8290c8eaa574d6b2805476f1db2c04` |
 
 **Senaryo kartımız** (`kanit/senaryo.txt`):
 
