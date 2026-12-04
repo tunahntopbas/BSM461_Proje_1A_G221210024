@@ -4,7 +4,7 @@ Sürümler çalışan kapsayıcılardan okundu: `kafka-topics.sh --version`, `sp
 
 ![Şekil 3.1: Omurga şeması](sekiller/mimari.png)
 
-**Şekil 3.1.** Omurga şeması. Üstte akış hattı, altta toplu hat. İki hat aynı servis deposunda birleşiyor. Grafana yalnızca servis deposunu okuyor.
+**Şekil 3.1.** Omurga şeması. Üstte akış hattı, altta toplu hat. İki hat aynı servis deposunda birleşiyor. Grafana yalnızca servis deposunu okuyor. Kesikli çizgili Toplama kutusu bizde yok: akış olayları S3'e ham olarak yazılmıyor, toplu hattın ham verisini üretici doğrudan S3'e yazıyor (Tablo 3.3).
 
 İki hattın görevi farklı. Akış hattı son dakikaları en geç 30 sn içinde panoya getiriyor (Akış 1 ve Akış 2). Toplu hat 14 günlük geçmişten desen çıkarıyor (Toplu 1 ve Toplu 2). Ortak noktaları iki tane. Biri aynı veri sözlüğü (Ek B): sensörün olayı iki hatta da aynı alanlarla geliyor. Diğeri aynı servis deposu: Grafana iki hattın sonucunu aynı yerden okuyor.
 
@@ -35,6 +35,7 @@ Her ok için üç şey var: kaç kopya (bizde / üretimde), sıra garantisi, ba�
 | Kafka → Spark akış | 1 → 3 | Bölüm içinde ofset sırası. Pencereler olay zamanına göre kuruluyor, varış sırası önemli değil | **Ölçüldü:** Kafka 60 sn'den uzun kapalı kalırsa akış işi `TimeoutException` ile ölüyor ve kendiliğinden dönmüyor. Aynı checkpoint ile başlatınca 24.577 olayı yakaladı, kayıp 0 (`kirilma-deneyi-kafka-kurtarma.txt`). Teslim: en az bir kez |
 | Spark akış → checkpoint | 1 → 3 (yerel disk → kalıcı, kopyalı disk ya da HDFS) | Yığın numarasına göre sıralı günlük (ofset ve durum) | **Ölçüldü:** Checkpoint kaybolunca iş `earliest` ile başlatılırsa baştan okuyor, kayıp 0. `latest` ile başlatılırsa 2.289 mesaj atlanıyor, kayıp %21,9 (`kirilma-deneyi-checkpoint-*.txt`) |
 | Spark akış → servis deposu | 1 → 2 (birincil + eşzamanlı yedek) | Sıra gerekmiyor: anahtar (sensör, pencere); her yazım o pencerenin o ana kadarki toplamı | **Ölçüldü:** Veritabanı durunca yığın hata verdi, iş öldü. Ofset ilerlemediği için yeniden başlatınca kayıp 0, tekrar 0 (`kirilma-deneyi-db.txt`). Çökmede aynı yığın iki kez yazılıyor, upsert sayesinde sonuç tam bir kez (`akis-cokme-deneyi.txt`) |
+| Kafka → Toplama → S3 ham (**bizde yok**) | 1 → 3 | Bölüm içinde ofset sırası; dosyaya yazıldıktan sonra sıra gerekmiyor | Üretimde: ofset, dosya S3'e yazıldıktan sonra kaydedilir. Kesintide son dosya yeniden yazılır (en az bir kez); dosya adı ofset aralığından türetilirse aynı dosyanın üstüne yazılır. Ölçülmedi |
 | Üretici (toplu) → S3 ham | 1 → 3 (ya da silme kodlu depolama) | Sıra yok, dosya bazında; her gün ayrı klasör | S3 düşerse yazma hata veriyor, üretici yeniden çalıştırılır |
 | S3 ham → Spark toplu → S3 Delta | 1 → 3 | Sıra yok; Delta işlem günlüğünde sürümler sıralı | **Ölçüldü:** Yazma sırasında iş öldürülünce Delta eski sürümü eksiksiz okuyor, çıplak Parquet ise okunamıyor (`atomik-yazma-deneyi.txt`). `--tarih` ile bir günü yeniden işlemek yalnızca o günü değiştiriyor |
 | Delta → servis deposu (`servis_yukle.py`) | 1 → 2 | Sıra yok | Tablo önce boşaltılıp (`TRUNCATE`) sonra dolduruluyor; ikisi tek bir işlem değil. Yükleme yarıda kalırsa tablo yarım kalır, panoda toplu paneller eksik görünür; iş yeniden çalıştırılınca düzelir. Üretimde yeni tabloya yazıp adını tek işlemde değiştirmek gerekir |
@@ -54,6 +55,7 @@ Her ok için üç şey var: kaç kopya (bizde / üretimde), sıra garantisi, ba�
 | Grafana anonim giriş (salt okunur), yönetici şifresi compose dosyasında | Panoyu ağdaki herkes görür | Kurumsal oturum açma, rol bazlı yetki |
 | TimescaleDB tek düğüm, yedek yok | Düşerse akış işi ölüyor ve pano hata veriyor (ölçüldü) | Eşzamanlı yedekli PostgreSQL ve otomatik yük devri; akış işinde yeniden deneme |
 | Akış işi elle başlatılıyor | Kafka ya da veritabanı kesintisinde iş ölüyor ve kendiliğinden dönmüyor (ölçüldü) | Gözetmen altında çalışma (ör. Kubernetes ya da `restart: on-failure`), iş ölünce uyarı |
+| Akış olayları S3'e ham olarak yazılmıyor (Şekil 3.1'de kesikli Toplama kutusu). Toplu hattın ham verisini üretici (`--toplu`) doğrudan S3'e yazıyor | Kart ham veriyi 1095 gün saklamayı istiyor, bizde bunu yapan bileşen yok. Kafka olayları 7 gün tutuyor, sonra siliyor; akış hattının gördüğü olaylar toplu hatta hiç gelmiyor | Kafka'dan S3'e toplama işi (ör. Kafka Connect S3 sink ya da ayrı bir Spark akış işi): olaylar saatlik dosyalar halinde `s3://ham/iot/tarih=…/` altına, 1095 günlük yaşam döngüsü kuralıyla. Toplu iş bu dosyaları okur |
 | Üretici tek Python süreci, bu makinede en fazla ~7.780 olay/sn | Sensör ağının benzetimi; gerçek ağ kopmaları ve saat kaymaları çok daha karmaşık | Binlerce bağımsız cihaz, cihazda tampon ve saat eşitleme |
 | Hepsi tek makinede, Docker'a 4,786 GiB | **Ölçüldü:** iki Spark işi aynı anda çalışırken bütün kapsayıcılar toplam 3,89–4,02 GiB'a çıktı (üç koşu), sınıra 0,8 GiB kaldı | Bileşenler ayrı makinelerde, ayrı kaynak sınırlarıyla |
 

@@ -12,7 +12,7 @@ Bütün sayılar `kanit/olcumler.csv` ve `kanit/akis-*.txt` dosyalarında. Ölç
 | Bölüm sayısı | 8 | Aşağıda. |
 | Anahtar | `sensor_id` | Bir sensörün olayları hep aynı bölüme gidiyor. |
 | Kopya | 1 (kit) / 3 (üretimde) | Bölüm 6.4. |
-| Saklama | 7 gün (`retention.ms=604800000`) | Akış işi çökse bile bir hafta içinde kaldığı yerden devam edebilir. Uzun saklama S3'te. |
+| Saklama | 7 gün (`retention.ms=604800000`) | Akış işi çökse bile bir hafta içinde kaldığı yerden devam edebilir. Bir haftadan eski olaylar siliniyor: bizde olayları Kafka'dan S3'e arşivleyen bir bileşen yok (Tablo 3.3). |
 
 Bölüm sayısının hesabı:
 - Hacim belirlemiyor. Kartın tepe yükü 570 KB/s (bölüm 4); tek düğümlü Kafka'mız üretici deneyinde en az 18.000 olay/s aldı, tepe yükün 4,5 katı (`kanit/akis-uretici-ayarlari.txt`).

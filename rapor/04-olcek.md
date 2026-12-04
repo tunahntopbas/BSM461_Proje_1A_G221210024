@@ -44,7 +44,7 @@ Not: Kitin üreticisi `iot` şablonunda olayları günün saatlerine eşit dağ�
 
 ## Tek makine mi, dağıtık mı?
 
-- Depolama: 1095 günde 26,98 TB ham JSON birikiyor. Bizim makinenin diski 245 GB (`df -H /`, 17.11.2026). Bu kadar disk ham verinin yaklaşık 10 gününü tutar (245 GB ÷ 24,64 GB/gün ≈ 9,9 gün). Ölçtüğümüz en iyi sıkıştırma (zstd'li Parquet, 12,12 kat) ile bile 3 yıl 2,23 TB ediyor ve 245 GB'a sığmıyor; bunun için 110 katın üstünde bir sıkıştırma gerekirdi. Bu yüzden ham veri için dağıtık nesne deposu (S3 uyumlu) gerekli.
+- Depolama: 1095 günde 26,98 TB ham JSON birikiyor. Bizim makinenin diski 245 GB (`df -H /`, 17.11.2026). Bu kadar disk ham verinin yaklaşık 10 gününü tutar (245 GB ÷ 24,64 GB/gün ≈ 9,9 gün). Ölçtüğümüz en iyi sıkıştırma (zstd'li Parquet, 12,12 kat) ile bile 3 yıl 2,23 TB ediyor ve 245 GB'a sığmıyor; bunun için 110 katın üstünde bir sıkıştırma gerekirdi. Bu yüzden ham veri için dağıtık nesne deposu (S3 uyumlu) gerekli. Bizde akış olaylarını S3'e yazan bir toplama işi yok; bu hesap üretimde eklenmesi gereken o iş için (Tablo 3.3).
 - Akış: Ortalama 285 KB/s, tepe 570 KB/s veri hızı küçük bir hız. Tepe yük deneyinde (bölüm 11) akış işi 8.000 olay/s istenen hızda kayıpsız çalıştı (sayıma girmeyen olay 0). Checkpoint yerel diskteyken ortalama işleme hızı 15.752 olay/s ölçüldü. Yani bu hız tek makinede işleniyor. Ama tek makine olsa bile dayanıklılık için Kafka'nın en az 3 düğümde kopyalanması gerekiyor (kitte tek düğüm, tek kopya). Yani dağıtıklık burada hızdan çok kopyalama gereği.
 
 ## İlk hangi bileşen tıkanır?
