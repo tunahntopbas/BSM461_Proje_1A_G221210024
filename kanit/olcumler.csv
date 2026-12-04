@@ -204,7 +204,7 @@ tarih,olcum,deger,birim,yontem,tekrar,not
 2026-11-18,z8_yeniden_baslatma_yigin_sayisi,31,yigin,"batch_gunlugu, deney_yeniden-db",1,"31 farkli batch_id, iki kez yazilan 0"
 2026-11-18,z8_cokme_yerel_batch8_satir,178,satir,cokme_deneyi.sh (yerel checkpoint) batch_gunlugu,1,yigin 8 iki kez yazildi: 178 ve 178 satir
 2026-11-18,z6_sensor_dakika_satir,2108396,satir,SELECT count(*) FROM sensor_dakika (kanit/servis-explain.txt),1,"hypertable 363 MB, 15 parca"
-2026-11-18,z8_tepe_8000_uretici_gonderilen,700153,olay,uretici --hiz 8000 --sure 90 ciktisi,1,~7780 olay/s; makinede uretecinin ulastigi en yuksek hiz
+2026-11-18,z8_tepe_8000_uretici_gonderilen,700153,olay,uretici --hiz 8000 --sure 90 ciktisi,1,~7780 olay/s; 8000 istendiginde gelen hiz, ust sinir degil (--hiz 20000 ile ~18000 olay/s, z8_kafka_en_az_hiz)
 2026-11-18,z11_db_durdu_hata_suresi,5,saniye,"kirilma_db.sh: timescaledb stop 23:24:46, akis isi hatasi 23:24:51",1,PSQLException: The connection attempt failed; is oldu
 2026-11-18,z11_db_durdu_pencere,1188,pencere,akis_dogrula.py --pencere,1,eksik 0 / fazla 0; 14593 olay
 2026-11-18,z11_db_durdu_grafana_sorgu,500,HTTP durum,"Grafana /api/ds/query, veritabani kapali",1,db query error: failed to connect to server; /api/health database ok
@@ -218,7 +218,7 @@ tarih,olcum,deger,birim,yontem,tekrar,not
 2026-11-18,z11_bellek_akis_yigin_once,3.0,saniye,kosu 3: toplu isten once akis yigin suresi ortalama,5,en uzun 3.9 s; kosu 1: 2.3 s
 2026-11-18,z11_bellek_akis_yigin_sirasinda,13.8,saniye,kosu 3: toplu is surerken akis yigin suresi ortalama,21,en uzun 36.5 s; kosu 1: 11.9 / 23.6 s; kosu 2: 13.7 / 29.4 s
 2026-11-18,z11_bellek_akis_olay,52701,olay,"akis_dogrula.py, 3 kosunun toplami (ayni konu)",1,sayima girmeyen 0
-2026-11-18,z8_tepe_uretici_en_yuksek_hiz,7780,olay/saniye,hesap: 700153 olay / 90 s,1,uretici --hiz 8000 istendi
+2026-11-18,z8_tepe_8000_gerceklesen_hiz,7780,olay/saniye,hesap: 700153 olay / 90 s,1,uretici --hiz 8000 istendi; ust sinir degil
 2026-11-18,z11_kafka_durdu_uretici_gonderilen,29304,olay,uretici.py ciktisi (kirilma_kafka.sh),1,hepsi Kafka'da
 2026-11-17,z11_bellek_kafka_mesaj,17653,mesaj,"konu akis-bellek, toplu okuma",1,"gecerli 17636, tekrarsiz 17608, gec(>5s) 0"
 2026-11-17,z11_bellek_deney_bellek_sayima_girmeyen,0,olay,tekrarsiz Kafka olayi (17608) - tablodaki olay_sayisi toplami (17608),1,oran %0.000

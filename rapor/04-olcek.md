@@ -52,7 +52,7 @@ Not: Kitin üreticisi `iot` şablonunda olayları günün saatlerine eşit dağ�
 Tepe yük deneyinde (bölüm 11) ilk tıkanan şey hız değil, uyarı gecikmesi oldu:
 - Checkpoint S3'teyken uyarı gecikmesinin üst sınırı 2.000 olay/s'de 37,5 sn'ye çıktı (sınır 30 sn). Yerel diskte 8.000 olay/s'de en fazla 16,1 sn (bölüm 8.3).
 - Akış ve toplu iş aynı 8 çekirdeği paylaşınca akış yığınları ortalama 3,0 sn'den 13,8 sn'ye çıktı; bellek taşmadı (en fazla 4,02 GiB, OOM 0).
-- Üretici tek Python süreciyle en fazla ~7.780 olay/s gönderebildi. Kafka tarafında ölçtüğümüz hızlarda tıkanma görmedik.
+- Üretici tek Python süreci ve istenen hıza tam yetişmiyor: 8.000 olay/s istendiğinde ~7.780 olay/s, 20.000 istendiğinde ~18.000 olay/s gönderdi (bölüm 8.2). Üst sınırını ölçmedik. Kafka tarafında ölçtüğümüz hızlarda tıkanma görmedik.
 
 ## 10x ve 100x
 
@@ -65,5 +65,5 @@ Tepe yük deneyinde (bölüm 11) ilk tıkanan şey hız değil, uyarı gecikmesi
 (Hepsi hesap: olay/s × 142,58 bayt; günlük için × 86.400; toplam için × 1.095. MB = 10⁶ bayt, PB = 10¹⁵ bayt.)
 
 Ölçek büyüyünce ne değişir?
-- 10x'te: Tepe 40.000 olay/s. Tek düğümlü Kafka'mızın aldığını gösterdiğimiz hız en az 18.000 olay/s (bölüm 8.1); 40.000 için bunu ayrıca göstermedik. Kafka birden çok broker'a, bölüm sayısı da tepe hıza göre yeniden hesaplanmalı. Akış işinin tek makinede ölçtüğümüz en yüksek ortalama hızı 15.752 olay/s, yani 10x'in tepesi tek makinenin ölçtüğümüz kapasitesinin üstünde. Akış işi birden çok yürütücüye dağıtılmalı. Üretici de tek süreç olarak (~7.780 olay/s) yetmez.
+- 10x'te: Tepe 40.000 olay/s. Tek düğümlü Kafka'mızın aldığını gösterdiğimiz hız en az 18.000 olay/s (bölüm 8.1); 40.000 için bunu ayrıca göstermedik. Kafka birden çok broker'a, bölüm sayısı da tepe hıza göre yeniden hesaplanmalı. Akış işinin tek makinede ölçtüğümüz en yüksek ortalama hızı 15.752 olay/s, yani 10x'in tepesi tek makinenin ölçtüğümüz kapasitesinin üstünde. Akış işi birden çok yürütücüye dağıtılmalı. Üretici de tek süreç olarak yetmez: tek üretici sürecinde ölçtüğümüz en yüksek hız ~18.000 olay/s (bölüm 8.2).
 - 100x'te: 3 yılda petabayt düzeyine çıkılıyor. Ham JSON'u saklamak yerine sıkıştırılmış Parquet/Delta'ya geçmek ve eski veriyi daha ucuz depolama sınıfına taşımak zorunlu hale gelir. Akış işi çok düğümlü bir kümeye dağıtılmalı.
